@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Belediye Başkanı - Siyaset &amp; Emlak</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="hata"></div>
+
+<div id="oyun" class="gizli">
+  <header>
+    <div class="logo"><span id="parti-rozet"></span> <span id="sehir-adi">-</span><small id="rol"></small><small id="ittifak-rozet"></small>
+      <span id="tarih">Ay 1</span></div>
+    <div class="istatistik">
+      <span>👤 <b id="nakit">0</b></span>
+      <span>🏘️ <b id="portfoy">0</b></span>
+      <span id="kasa-sp">🏛️ <b id="kasa">0</b></span>
+      <span>😊 <b id="mem">0</b>%</span>
+    </div>
+    <div class="secim"><i id="secim-bar"></i><span id="secim-yazi"></span></div>
+  </header>
+  <div id="bilgi">Haritayı yakınlaştır (zoom 15+), gerçek dükkanlara dokun.</div>
+  <div id="harita-alani">
+    <div id="harita"></div>
+    <div id="hava"></div>
+    <div id="olay-banner" class="gizli"></div>
+    <button id="mod-btn" title="2D / 3D">🧊 3D</button>
+  </div>
+  <div id="log"></div>
+  <div id="kontrol">
+    <button id="tur-btn">⏭️ Ay Geç</button>
+    <button id="auto-btn">▶️</button>
+    <button id="menu-btn">☰</button>
+  </div>
+  <nav id="nav">
+    <button data-p="mulk">🏘️<span>Mülk</span></button>
+    <button data-p="yonetim">🏛️<span>Yönet</span></button>
+    <button data-p="mahalle">📍<span>Mahalle</span></button>
+    <button data-p="siyaset">🗳️<span>Siyaset</span></button>
+    <button data-p="gorusme">🤝<span>Diplomasi</span></button>
+    <button data-p="haber">📰<span>Gazete</span></button>
+    <button data-p="daha">⋯<span>Daha</span></button>
+  </nav>
+</div>
+
+<div id="mulk-panel" class="panel gizli"><div class="panel-baslik"><h2>🏘️ Mülklerim &amp; Finans</h2><button class="panel-kapat">✕</button></div><div id="mulk-icerik" class="panel-icerik"></div></div>
+<div id="yonetim-panel" class="panel gizli"><div class="panel-baslik"><h2>🏛️ Şehir Yönetimi</h2><button class="panel-kapat">✕</button></div><div id="yonetim-icerik" class="panel-icerik"></div></div>
+<div id="siyaset-panel" class="panel gizli"><div class="panel-baslik"><h2>🗳️ Siyaset Masası</h2><button class="panel-kapat">✕</button></div><div id="siyaset-icerik" class="panel-icerik"></div></div>
+<div id="gorusme-panel" class="panel gizli"><div class="panel-baslik"><h2>🤝 Diplomasi</h2><button class="panel-kapat">✕</button></div><div id="gorusme-icerik" class="panel-icerik"></div></div>
+<div id="haber-panel" class="panel gizli"><div class="panel-baslik"><h2>📰 Gazete</h2><button class="panel-kapat">✕</button></div><div id="haber-icerik" class="panel-icerik"></div></div>
+<div id="istat-panel" class="panel gizli"><div class="panel-baslik"><h2>📊 İstatistik</h2><button class="panel-kapat">✕</button></div><div id="istat-icerik" class="panel-icerik"></div></div>
+
+<div id="mahalle-panel" class="panel gizli"><div class="panel-baslik"><h2>📍 Mahalleler</h2><button class="panel-kapat">✕</button></div><div id="mahalle-icerik" class="panel-icerik"></div></div>
+<div id="daha-panel" class="panel gizli"><div class="panel-baslik"><h2>⋯ Daha</h2><button class="panel-kapat">✕</button></div><div id="daha-icerik" class="panel-icerik"></div></div>
+<div id="ticaret-panel" class="panel gizli"><div class="panel-baslik"><h2>🚚 Ticaret</h2><button class="panel-kapat">✕</button></div><div id="ticaret-icerik" class="panel-icerik"></div></div>
+<div id="basarim-panel" class="panel gizli"><div class="panel-baslik"><h2>🏆 Başarımlar</h2><button class="panel-kapat">✕</button></div><div id="basarim-icerik" class="panel-icerik"></div></div>
+<div id="yatirimci-panel" class="panel gizli"><div class="panel-baslik"><h2>🏢 Rakip Yatırımcılar</h2><button class="panel-kapat">✕</button></div><div id="yatirimci-icerik" class="panel-icerik"></div></div>
+<div id="sehirler-panel" class="panel gizli"><div class="panel-baslik"><h2>🌍 Şehirler Arası İlişkiler</h2><button class="panel-kapat">✕</button></div><div id="sehirler-icerik" class="panel-icerik"></div></div>
+<div id="gece" class="modal gizli"><div class="kart"></div></div>
+
+<div id="dialog" class="modal gizli"><div class="kart"><h2 id="d-baslik"></h2><div id="d-metin" class="kucuk"></div><div id="d-secenekler"></div></div></div>
+
+<div id="menu" class="modal"><div class="kart menu-kart"><div id="menu-icerik"></div><div id="yukleme">⏳ Yükleniyor...</div></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/hata.js"></script>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/map2d.js"></script>
+<script src="js/map3d.js"></script>
+<script src="js/map.js"></script>
+<script src="js/property.js"></script>
+<script src="js/disasters.js"></script>
+<script src="js/politics.js"></script>
+<script src="js/diplomacy.js"></script>
+<script src="js/news.js"></script>
+<script src="js/mahalle.js"></script>
+<script src="js/events.js"></script>
+<script src="js/yatirimci.js"></script>
+<script src="js/baskanlar.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/city.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
