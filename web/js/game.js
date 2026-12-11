@@ -49,7 +49,7 @@ function ayGec() {
 
   // 4) Belediye kasası ve projeler (sadece başkanken)
   if (my) {
-    oyun.kasa += gelirAy() * (1 - 0.75 * mayEtki("gider"));
+    oyun.kasa += gelirAy() * (1 - GIDER_PAYI * mayEtki("gider"));
     ANLASMALAR.forEach(a => {
       if (oyun.anlasma[a.id]) {
         oyun.kasa += gelirAy() * a.gelir;

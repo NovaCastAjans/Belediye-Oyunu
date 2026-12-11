@@ -49,3 +49,9 @@ Sonra tarayıcıda `http://127.0.0.1:8080` aç. Sadece Python gerekir, `pip inst
 ## v9
 - Rakip yatırımcılar (js/yatirimci.js): dükkan alıp satarlar, sana teklif verirler, devralma teklifi yapabilirsin
 - Şehirler arası başkan ilişkileri (js/baskanlar.js): kardeş şehir, ticaret ve afet yardım anlaşmaları
+
+## Kayıt (v10)
+- Her oyuncunun gizli bir oyuncu kodu vardır (Ana menü → Kayıt ve Yedek). Kayıt bu koda bağlıdır.
+- UPSTASH_REDIS_REST_URL ve UPSTASH_REDIS_REST_TOKEN ortam değişkenleri tanımlıysa kayıtlar bulutta kalıcı saklanır (Render için).
+- Tanımlı değilse saves/<kod>.json dosyasına yazılır.
+- Menüden kaydı dosya olarak indirip yükleyebilirsin.

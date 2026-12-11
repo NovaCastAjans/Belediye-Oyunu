@@ -24,7 +24,7 @@ function yonetimCiz() {
     return;
   }
   const gel = gelirAy();
-  h += `<p class="kucuk">🏛️ Kasa: <b>${tl(oyun.kasa)}</b><br>Aylık belediye geliri: ${tl(gel)}<br>Her ay gelirin ~%${Math.round((1 - 0.75 * mayEtki("gider")) * 100)}'i kasaya kalır (projeler ve kararlar buradan ödenir).</p>`;
+  h += `<p class="kucuk">🏛️ Kasa: <b>${tl(oyun.kasa)}</b><br>Aylık belediye geliri: ${tl(gel)}<br>Her ay gelirin ~%${Math.round((1 - GIDER_PAYI * mayEtki("gider")) * 100)}'i (≈ ${tl(gel * (1 - GIDER_PAYI * mayEtki("gider")))}) kasaya kalır; projeler ve kararlar buradan ödenir.</p>`;
   h += `<p class="kucuk">🏛️ Meclis desteğin: <b>${destekKoltuk()}/${MECLIS}</b> ${destekKoltuk() >= MECLIS_COGUNLUK ? "✅ projeler sorunsuz geçer" : "⚠️ projeler için muhalefetle pazarlık gerekir"}</p>`;
   h += `<h3>📊 Şehir durumu</h3>`;
   TAH.forEach(k => { h += bar(TAH_AD[k], oyun.m[k], "#7fb0ff"); });

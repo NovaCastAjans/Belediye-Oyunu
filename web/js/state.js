@@ -92,13 +92,31 @@ function yeniOyunKur(sehirKey, parti, baskanBasla, zorluk) {
 let sonKayit = null;      // başlangıç ekranında "devam et" için bulunan kayıt
 let kaydetTimer = null;
 
+// Oyuncu kodu: bulut kaydının anahtarı. Aynı kodu başka cihaza yazarsan oyun oradan devam eder.
+const KOD_KEY = "belediye_kod";
+function kodAl() {
+  let k = "";
+  try { k = localStorage.getItem(KOD_KEY) || ""; } catch (e) {}
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(k)) {
+    const a = "abcdefghjkmnpqrstuvwxyz23456789";
+    k = Array.from(crypto.getRandomValues(new Uint8Array(12)), v => a[v % a.length]).join("");
+    try { localStorage.setItem(KOD_KEY, k); } catch (e) {}
+  }
+  return k;
+}
+let sunucuDurum = { ok: null, bulut: null, zaman: 0, hata: "" };
+
+function sunucuyaYaz() {
+  return fetch("/api/save?kod=" + encodeURIComponent(kodAl()), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(oyun) })
+    .then(r => r.json().then(j => { sunucuDurum = { ok: r.ok, bulut: !!j.bulut, zaman: Date.now(), hata: j.error || "" }; }))
+    .catch(e => { sunucuDurum = { ok: false, bulut: null, zaman: Date.now(), hata: "sunucuya ulaşılamadı" }; });
+}
+
 function kaydet() {
   try { localStorage.setItem(KAYIT, JSON.stringify(oyun)); } catch (e) {}
   clearTimeout(kaydetTimer);
   kaydetTimer = setTimeout(() => {
-    try {
-      fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(oyun) }).catch(() => {});
-    } catch (e) {}
+    try { sunucuyaYaz(); } catch (e) {}
   }, 1500);
 }
 
@@ -108,7 +126,7 @@ function kayitGecerli(k) { return k && k.sahip && k.sehirKey && SEHIRLER[k.sehir
 async function yukle() {
   let a = null, b = null;
   try { const v = localStorage.getItem(KAYIT); a = v ? JSON.parse(v) : null; } catch (e) {}
-  try { const r = await fetch("/api/load"); if (r.ok) b = (await r.json()).save; } catch (e) {}
+  try { const r = await fetch("/api/load?kod=" + encodeURIComponent(kodAl())); if (r.ok) { const j = await r.json(); b = j.save; sunucuDurum.bulut = !!j.bulut; } } catch (e) {}
   const adaylar = [a, b].filter(kayitGecerli);
   if (!adaylar.length) return null;
   return adaylar.reduce((x, y) => (y.gun > x.gun ? y : x));

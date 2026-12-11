@@ -168,6 +168,7 @@ Object.keys(PARTI_EK).forEach(k => Object.assign(PARTILER[k], PARTI_EK[k]));
 const PARTI_LISTESI = Object.keys(PARTILER);
 
 // ===================== MECLİS & SİYASET =====================
+const GIDER_PAYI = 0.5;   // gelirin ne kadarı belediye giderlerine gider (kalanı kasaya girer)
 const MECLIS = 31;                              // belediye meclisi üye sayısı
 const MECLIS_COGUNLUK = 16;
 const GORUSME_MALIYET = 150000;                 // bir görüşme (kişisel para)

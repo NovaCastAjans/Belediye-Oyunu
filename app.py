@@ -10,15 +10,18 @@ Görevleri:
 
 Çalıştırma:  python app.py   (Termux'ta da aynı)
 """
+import base64
 import functools
 import http.server
 import json
 import os
+import re
 import socket
 import socketserver
 import threading
 import time
 import urllib.error
+import zlib
 import urllib.parse
 import urllib.request
 
@@ -43,6 +46,59 @@ _iyi = [0]            # en son çalışan sunucunun sırası (bir dahaki sefere 
 
 os.makedirs(CACHE, exist_ok=True)
 os.makedirs(SAVES, exist_ok=True)
+
+# ---- Kayıt depolama ----
+# UPSTASH_REDIS_REST_URL ve UPSTASH_REDIS_REST_TOKEN tanımlıysa kayıtlar bulutta (kalıcı) tutulur.
+# Tanımlı değilse saves/ klasörüne yazılır (Termux'ta kalıcı, Render ücretsiz planda geçici).
+CLOUD_URL = os.environ.get("UPSTASH_REDIS_REST_URL", "").rstrip("/")
+CLOUD_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "")
+CLOUD = bool(CLOUD_URL and CLOUD_TOKEN)
+PUBLIC = bool(os.environ.get("RENDER") or CLOUD)      # herkese açık sunucuda ortak kayıt dosyası kullanılmaz
+KOD_RE = re.compile(r"^[A-Za-z0-9_-]{8,40}$")
+
+
+def bulut_komut(cmd):
+    req = urllib.request.Request(
+        CLOUD_URL, data=json.dumps(cmd).encode("utf-8"),
+        headers={"Authorization": "Bearer " + CLOUD_TOKEN, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        j = json.loads(r.read().decode("utf-8"))
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j.get("result")
+
+
+def kayit_yaz(kod, obj):
+    if CLOUD:
+        z = base64.b64encode(zlib.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9)).decode("ascii")
+        bulut_komut(["SET", "belediye:" + kod, z])
+        return
+    dosya = os.path.join(SAVES, kod + ".json") if kod else SAVE_FILE
+    tmp = dosya + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False)
+    os.replace(tmp, dosya)
+
+
+def kayit_oku(kod):
+    if CLOUD:
+        z = bulut_komut(["GET", "belediye:" + kod])
+        if not z:
+            return None
+        return json.loads(zlib.decompress(base64.b64decode(z)).decode("utf-8"))
+    dosya = os.path.join(SAVES, kod + ".json") if kod else SAVE_FILE
+    if not os.path.exists(dosya):
+        return None
+    with open(dosya, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def kod_al(query):
+    k = urllib.parse.parse_qs(query).get("kod", [""])[0]
+    if not k:
+        return "" if not PUBLIC else None      # herkese açık sunucuda kodsuz kayıt yok
+    return k if KOD_RE.match(k) else None
+
 
 _upstream_lock = threading.Lock()   # Overpass'a aynı anda tek istek, arada küçük bekleme
 _last_call = [0.0]
@@ -185,10 +241,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Exception as ex:
                 return self.send_json({"error": "Overpass alınamadı: %s" % ex}, 502)
         if u.path == "/api/load":
-            if not os.path.exists(SAVE_FILE):
-                return self.send_json({"save": None})
-            with open(SAVE_FILE, "r", encoding="utf-8") as f:
-                return self.send_json({"save": json.load(f)})
+            kod = kod_al(u.query)
+            if kod is None:
+                return self.send_json({"save": None, "bulut": CLOUD})
+            try:
+                return self.send_json({"save": kayit_oku(kod), "bulut": CLOUD})
+            except Exception as ex:
+                return self.send_json({"error": "Kayıt okunamadı: %s" % ex}, 502)
         return super().do_GET()
 
     def do_POST(self):
@@ -204,11 +263,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 raise ValueError("nesne değil")
         except Exception:
             return self.send_json({"error": "geçersiz JSON"}, 400)
-        tmp = SAVE_FILE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(obj, f, ensure_ascii=False)
-        os.replace(tmp, SAVE_FILE)
-        return self.send_json({"ok": True})
+        kod = kod_al(u.query)
+        if kod is None:
+            return self.send_json({"error": "geçerli bir oyuncu kodu gerekli"}, 400)
+        try:
+            kayit_yaz(kod, obj)
+        except Exception as ex:
+            return self.send_json({"error": "Kayıt yazılamadı: %s" % ex}, 502)
+        return self.send_json({"ok": True, "bulut": CLOUD})
 
 
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
