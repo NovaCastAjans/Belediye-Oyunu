@@ -54,7 +54,7 @@ function guncelle() {
 const PANELLER = {
   mulk: mulkPanelCiz, yonetim: yonetimCiz, siyaset: siyasetCiz,
   gorusme: gorusmeCiz, haber: haberCiz, istat: istatCiz,
-  mahalle: mahCiz, daha: dahaCiz, yatirimci: yatCiz, sehirler: sbCiz, ticaret: ticCiz, basarim: basCiz,
+  mahalle: mahCiz, daha: dahaCiz, yatirimci: yatCiz, ulusal: ulusCiz, sehirler: sbCiz, ticaret: ticCiz, basarim: basCiz,
 };
 let acikPanel = null;
 

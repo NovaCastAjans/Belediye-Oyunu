@@ -135,6 +135,9 @@ async function basla(o) {
   if (!oyun.fiyat) ticKur();
   if (!oyun.yat) yatKur();
   if (!oyun.sb) sbKur();
+  if (!oyun.ulus) ulusKur();
+  Object.keys(PARTI_EK).forEach(k => { PARTILER[k].lider = PARTI_EK[k].lider; });
+  if (ROL_SIRA[oyun.ulus.rol] >= 2) PARTILER[oyun.parti].lider = "Sen";
   oyun.basarim = oyun.basarim || {};
   if (oyun.kasa === 0 && mayorMu()) oyun.kasa = gelirAy() * 2;
   $("log").innerHTML = "";

@@ -6,6 +6,7 @@ function mulkAc(id) {
   if (!p) return;
   const own = !!oyun.sahip[id], kirada = !!oyun.kirada[id];
   if (!own && !kirada && p.yat !== undefined) return yatMulkAc(p);
+  if (own && p.arsa) return insaatAc(p);
   const d = deger(p) * (1 - p.hasar * 0.5);
   const alisF = deger(p) * (1 + KOMISYON);
   let m = `<b>${esc(p.kat)}</b><br>Piyasa değeri: <b>${tl(d)}</b><br>Kira: ${tl(kiraAy(p))}/ay • Getiri: %${(p.kira * 100).toFixed(2)}/ay`;

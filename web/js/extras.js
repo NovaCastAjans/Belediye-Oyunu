@@ -35,6 +35,10 @@ const BASARIMLAR = [
   { id: "tuccar", ad: "Tüccar", ikon: "🚚", acik: "Ticaretten 1M TL kâr et", ok: () => (oyun.ticKar || 0) >= 1e6 },
   { id: "lider", ad: "Piyasa Lideri", ikon: "🥇", acik: "Net varlıkta tüm rakip yatırımcıları geç", ok: () => oyun.yat.every((_, i) => netVarlik() > yatVarlik(i)) && oyun.gun > 12 },
   { id: "kardes", ad: "Kardeş Şehir", ikon: "🌍", acik: "Bir şehirle kardeş şehir anlaşması imzala", ok: () => Object.values(oyun.sb).some(s => s.an.kardes) },
+  { id: "mv", ad: "Sayın Vekil", ikon: "🏛️", acik: "Milletvekili seçil", ok: () => ROL_SIRA[oyun.ulus.rol] >= 1 },
+  { id: "gb", ad: "Genel Başkan", ikon: "⭐", acik: "Parti genel başkanı ol", ok: () => ROL_SIRA[oyun.ulus.rol] >= 2 },
+  { id: "cb", ad: "Cumhurbaşkanı", ikon: "👑", acik: "Cumhurbaşkanı seçil", ok: () => oyun.ulus.cbDonem >= 1 },
+  { id: "insaat", ad: "Müteahhit", ikon: "🏗️", acik: "Arsa alıp bina tamamla", ok: () => Object.values(oyun.sahip).some(p => p.kat && ["Apartman", "Konut sitesi", "İş merkezi", "Alışveriş merkezi"].includes(p.kat)) },
   { id: "bes_yil", ad: "5 Yıl", ikon: "📅", acik: "60 ay oyna", ok: () => oyun.gun >= 60 },
 ];
 
@@ -139,7 +143,7 @@ function ticCiz() {
 function dahaCiz() {
   const k = $("daha-icerik");
   k.innerHTML = "";
-  [["yatirimci", "🏢 Yatırımcılar", "Rakip yatırımcılar ve sıralama"], ["sehirler", "🌍 Şehirler", "Diğer şehirlerin başkanlarıyla ilişkiler"], ["istat", "📊 İstatistik", "Grafikler: emlak, varlık, oy oranı"], ["ticaret", "🚚 Ticaret", "Şehirler arası mal sevkiyatı"], ["basarim", "🏆 Başarımlar", BASARIMLAR.filter(b => oyun.basarim[b.id]).length + "/" + BASARIMLAR.length + " açık"]].forEach(([p, ad, alt]) => {
+  [["ulusal", "🏛️ Ulusal Siyaset", ROL_AD[oyun.ulus.rol] + " • genel seçime " + Math.max(0, oyun.ulus.sonraki - oyun.gun) + " ay"], ["yatirimci", "🏢 Yatırımcılar", "Rakip yatırımcılar ve sıralama"], ["sehirler", "🌍 Şehirler", "Diğer şehirlerin başkanlarıyla ilişkiler"], ["istat", "📊 İstatistik", "Grafikler: emlak, varlık, oy oranı"], ["ticaret", "🚚 Ticaret", "Şehirler arası mal sevkiyatı"], ["basarim", "🏆 Başarımlar", BASARIMLAR.filter(b => oyun.basarim[b.id]).length + "/" + BASARIMLAR.length + " açık"]].forEach(([p, ad, alt]) => {
     const b = document.createElement("button");
     b.className = "liste-btn"; b.innerHTML = `${ad}<small>${alt}</small>`;
     b.onclick = () => panelAc(p);
@@ -188,6 +192,8 @@ function ekAylik() {
   dukkanAylik();
   ticAylik();
   yatAylik();
+  insaatAylik();
+  ulusalAylik();
   sbAylik();
   koalisyonAylik();
   if (!dialogAcik()) {

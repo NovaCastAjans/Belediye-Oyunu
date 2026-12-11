@@ -23,7 +23,7 @@ const buOlcek = () => sehir.nufus / 1.45e6;
 
 function gelirAy() {
   const v = mayorMu() ? oyun.vergi : 1;
-  return sehir.nufus * 55 * v * (0.8 + refah() / 250) * mayEtki("gelir");
+  return sehir.nufus * 55 * v * (0.8 + refah() / 250) * mayEtki("gelir") * (1 + (oyun.gelirBonus || 0) + (typeof ulusBonus === "function" ? ulusBonus() : 0));
 }
 
 const tahsisKullanilan = () => mayorMu() ? oyun.tahsis : AI_TAH[oyun.baskanParti];

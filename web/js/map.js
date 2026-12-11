@@ -28,7 +28,7 @@ function zoomKontrol() {
   const c = H.kapsayici();
   if (c) { if (az) c.classList.add("azzoom"); else c.classList.remove("azzoom"); }
   $("bilgi").textContent = az ? "🔍 Dükkanları görmek için haritayı yakınlaştır (zoom 15+)."
-    : "Bir dükkana dokun: satın al, kirala, sat, yönet. (" + Object.keys(poi).length + " dükkan yüklü)";
+    : "Dükkana dokun: al/kirala/sat. Boş yere dokun: arsa al, bina yap. (" + Object.keys(poi).length + " dükkan yüklü)";
 }
 
 function modButonu() {
@@ -63,6 +63,7 @@ async function haritaKur(mod, merkez) {
     }
     H = motor;
     H.olay(() => { zoomKontrol(); gorunumYukle(); });
+    H.tikla((la, lo) => arsaTikla(la, lo));
     [].concat(Object.values(poi), Object.values(oyun.sahip), Object.values(oyun.kirada), Object.values(oyun.yatMulk || {})).forEach(mulkEkle);
     modButonu();
     zoomKontrol();

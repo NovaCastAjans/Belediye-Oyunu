@@ -55,3 +55,7 @@ Sonra tarayıcıda `http://127.0.0.1:8080` aç. Sadece Python gerekir, `pip inst
 - UPSTASH_REDIS_REST_URL ve UPSTASH_REDIS_REST_TOKEN ortam değişkenleri tanımlıysa kayıtlar bulutta kalıcı saklanır (Render için).
 - Tanımlı değilse saves/<kod>.json dosyasına yazılır.
 - Menüden kaydı dosya olarak indirip yükleyebilirsin.
+
+## v11
+- İnşaat (js/insaat.js): haritada boş yere dokun, arsa al, apartman/site/iş merkezi/AVM yap
+- Ulusal siyaset (js/ulusal.js): 48 ayda bir genel seçim, milletvekilliği, genel başkanlık, cumhurbaşkanlığı, kanun/kararname

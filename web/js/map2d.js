@@ -15,6 +15,7 @@ function Motor2D() {
     },
     yoket() { try { if (map) map.remove(); } catch (e) {} map = null; mk = {}; },
     olay(fn) { olayFn = fn; },
+    tikla(fn) { map.on("click", e => fn(e.latlng.lat, e.latlng.lng)); },
     markerEkle(p) {
       if (!map || mk[p.id]) return;
       const m = L.marker([p.lat, p.lng], { icon: ikon(p) }).addTo(grup);

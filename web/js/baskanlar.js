@@ -19,7 +19,7 @@ function sbKur() {
 function sbGorus(k) {
   const s = oyun.sb[k];
   if (oyun.gun < s.kd) return;
-  const t = mayorMu() ? gelirAy() * 0.005 : 100000;
+  const t = mayorMu() ? gelirAy() * 0.02 : 100000;
   if (mayorMu() ? oyun.kasa < t : oyun.nakit < t) return;
   if (mayorMu()) oyun.kasa -= t; else oyun.nakit -= t;
   s.il = clamp(s.il + 5 + Math.random() * 4, 0, 100); s.kd = oyun.gun + 2;

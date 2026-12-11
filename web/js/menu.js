@@ -135,6 +135,8 @@ function menuYardim(k) {
   <p>🗳️ <b>Seçim:</b> ${DONEM} ayda bir. 5 parti yarışır, 31 kişilik meclis oluşur. Kaybedersen oyun bitmez.</p>
   <p>🤝 <b>Diplomasi:</b> Partilerle görüş (☕), ittifak kur. İttifak oy aktarır ve mecliste çoğunluk sağlar; karşılığında para ya da proje sözü ister.</p>
   <p>🏛️ <b>Meclis:</b> Başkansan proje, vergi ve anlaşmalar için meclis onayı gerekir; yoksa pazarlık edersin.</p>
+  <p>🟫 <b>İnşaat:</b> Haritada boş bir yere dokun (zoom 16+): arsa al, üzerine apartman, site, iş merkezi veya AVM yap.</p>
+  <p>👑 <b>Ulusal siyaset:</b> Her 48 ayda genel seçim. Milletvekili ol, parti genel başkanı ol, cumhurbaşkanı seç. (Daha → Ulusal Siyaset)</p>
   <p>📰 <b>Gazete ve 📊 İstatistik:</b> Piyasayı ve rakipleri takip et.</p></div>`;
   mbtn(k, "← Geri", () => menuAc(oyun && !$("oyun").classList.contains("gizli") ? "duraklat" : "ana"), "ikinci");
 }
