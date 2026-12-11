@@ -159,9 +159,9 @@ const ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.
 // pos: [ekonomi: -1 sol … +1 piyasa, değerler: -1 gelenekçi … +1 özgürlükçü]; yakın konum = uyumlu partiler
 const PARTI_EK = {
   emek:   { lider: "Defne Karahan",   pos: [-0.8, 0.4] },
-  atilim: { lider: "Kerem Tuncay",    pos: [0.8, 0.3] },
+  atilim: { lider: "REÇEL TAHİN ERSOĞAN",    pos: [0.8, 0.3] },
   vatan:  { lider: "Halil Sönmez",    pos: [0.3, -0.8] },
-  yesil:  { lider: "Pelin Erdem",     pos: [-0.4, 0.8] },
+  yesil:  { lider: "KE MAL KOLTUKDAR",     pos: [-0.4, 0.8] },
   hamle:  { lider: "Cengiz Aydoğan",  pos: [0.4, -0.2] },
 };
 Object.keys(PARTI_EK).forEach(k => Object.assign(PARTILER[k], PARTI_EK[k]));
